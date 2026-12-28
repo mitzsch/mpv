@@ -63,7 +63,7 @@ struct priv {
 #define OPT_BASE_STRUCT struct mp_resample_opts
 const struct m_sub_options resample_conf = {
     .opts = (const m_option_t[]) {
-        {"audio-resample-filter-size", OPT_INT(filter_size), M_RANGE(0, 32)},
+        {"audio-resample-filter-size", OPT_INT(filter_size), M_RANGE(0, 256)},
         {"audio-resample-phase-shift", OPT_INT(phase_shift), M_RANGE(0, 30)},
         {"audio-resample-linear", OPT_BOOL(linear)},
         {"audio-resample-cutoff", OPT_DOUBLE(cutoff), M_RANGE(0, 1)},
@@ -294,6 +294,9 @@ static bool configure_lavrr(struct priv *p, bool verbose)
     av_opt_set_int(p->avrctx, "filter_size",        p->opts->filter_size, 0);
     av_opt_set_int(p->avrctx, "phase_shift",        p->opts->phase_shift, 0);
     av_opt_set_int(p->avrctx, "linear_interp",      p->opts->linear, 0);
+
+    if (af_fmt_is_int(p->in_format) && af_fmt_to_bytes(p->in_format) <= 2)
+        av_opt_set_int(p->avrctx, "internal_sample_fmt", AV_SAMPLE_FMT_FLTP, 0);
 
     double cutoff = p->opts->cutoff;
     if (cutoff <= 0.0)
